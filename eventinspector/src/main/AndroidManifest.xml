@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application>
+        <provider
+            android:name="com.utkuglsvn.eventinspector.internal.InspectorInitProvider"
+            android:authorities="${applicationId}.eventinspector.init"
+            android:exported="false" />
+
+        <activity
+            android:name="com.utkuglsvn.eventinspector.ui.EventInspectorActivity"
+            android:exported="false"
+            android:label="Event Inspector"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.utkuglsvn.eventinspector.task"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+
+        <receiver
+            android:name="com.utkuglsvn.eventinspector.internal.ClearReceiver"
+            android:exported="false" />
+    </application>
+</manifest>
