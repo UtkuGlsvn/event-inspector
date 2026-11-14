@@ -1,0 +1,79 @@
+eventinspector/src/main/java/com/utkuglsvn/eventinspector/ui/EventInspectorActivity.kt
+  s_eaa9338f03121a::t_d43f45d1e765f7 21
+  s_eaa9338f03121a::t_91f64a86e39157 18-20
+  s_eaa9338f03121a::t_d5d88876c47ffa 22-24
+  s_eaa9338f03121a::t_8dbb814b2037d0 1-17,25-280
+eventinspector/src/main/java/com/utkuglsvn/eventinspector/internal/InspectorNotification.kt
+  s_eaa9338f03121a::t_966da7b087d23e 57-61
+  s_eaa9338f03121a::t_7096b0d22fdb57 54-56
+  s_eaa9338f03121a::t_670bcdc5359cfb 62-64
+  s_eaa9338f03121a::t_90e73c58b05af9 1-53,65-114
+README.md
+  s_eaa9338f03121a::t_b2ee87ee21445d 1-73
+.gitignore
+  s_eaa9338f03121a::t_85e4bd6886d513 1-10
+LICENSE
+  s_eaa9338f03121a::t_34fbc3f043421a 1-202
+build.gradle.kts
+  s_eaa9338f03121a::t_473e4aa1c39948 1-6
+eventinspector-no-op/build.gradle.kts
+  s_eaa9338f03121a::t_797cc5598f15fb 1-41
+eventinspector-no-op/consumer-rules.pro
+  s_eaa9338f03121a::t_0a1f8206fed769 1
+eventinspector-no-op/src/main/AndroidManifest.xml
+  s_eaa9338f03121a::t_0d9ad5f267b2d4 1-2
+eventinspector/build.gradle.kts
+  s_eaa9338f03121a::t_43d195faedd353 1-49
+eventinspector/consumer-rules.pro
+  s_eaa9338f03121a::t_5a5fdae13e2ff5 1
+eventinspector/src/main/AndroidManifest.xml
+  s_eaa9338f03121a::t_f3d2c052395504 1-24
+eventinspector/src/main/res/drawable/event_inspector_ic_notification.xml
+  s_eaa9338f03121a::t_559861c272709f 1-9
+gradle.properties
+  s_eaa9338f03121a::t_ca6989dbc88aa1 1-6
+gradle/libs.versions.toml
+  s_eaa9338f03121a::t_9c4292009bee91 1-25
+gradle/wrapper/gradle-wrapper.properties
+  s_eaa9338f03121a::t_a76289243aa328 1-9
+gradlew
+  s_eaa9338f03121a::t_5cad9dadc35934 1-248
+jitpack.yml
+  s_eaa9338f03121a::t_9aa23e3a187c75 1-4
+sample/build.gradle.kts
+  s_eaa9338f03121a::t_e63ec257cdd7c5 1-39
+sample/src/main/AndroidManifest.xml
+  s_eaa9338f03121a::t_04fb9ba37aca11 1-15
+sample/src/main/java/com/utkuglsvn/eventinspector/sample/MainActivity.kt
+  s_eaa9338f03121a::t_53ea08f41e9831 1-65
+settings.gradle.kts
+  s_eaa9338f03121a::t_a7cba1bfac80f1 1-16
+eventinspector-no-op/src/main/java/com/utkuglsvn/eventinspector/EventInspector.kt
+  s_eaa9338f03121a::t_1645d50a1cc1b5 1-41
+eventinspector/src/main/java/com/utkuglsvn/eventinspector/EventInspector.kt
+  s_eaa9338f03121a::t_46b3671bfa0a8b 1-86
+eventinspector/src/main/java/com/utkuglsvn/eventinspector/internal/BundleConverter.kt
+  s_eaa9338f03121a::t_f145f1ad065fa6 1-29
+eventinspector/src/main/java/com/utkuglsvn/eventinspector/internal/EventStore.kt
+  s_eaa9338f03121a::t_a8fc6a8897eb5f 1-85
+eventinspector/src/main/java/com/utkuglsvn/eventinspector/internal/InspectorContext.kt
+  s_eaa9338f03121a::t_30908a369db0a8 1-26
+eventinspector/src/test/java/com/utkuglsvn/eventinspector/internal/EventStoreTest.kt
+  s_eaa9338f03121a::t_96503902e36a2e 1-75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7e55598fffd6bf49728e88d373851b644221f801",
+  "prompts": {},
+  "sessions": {
+    "s_eaa9338f03121a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "14c5c011-97fe-4311-967f-1c286b56c043",
+        "model": "unknown"
+      },
+      "human_author": "utku glsvn <utku.glsvn@gmail.com>"
+    }
+  }
+}
