@@ -24,6 +24,8 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= 33) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
         }
+        // Mirror every event to Logcat too (tag: EventInspector).
+        EventInspector.configure(logToLogcat = true)
         setContent {
             MaterialTheme {
                 Column(
@@ -36,6 +38,10 @@ class MainActivity : ComponentActivity() {
                         EventInspector.log(Source.BRAZE, "paywall_viewed", mapOf("placement" to "home", "variant" to 2))
                     }) { Text("Braze event (Map)") }
                     Button(onClick = { EventInspector.log(Source.ADJUST, "abc123") }) { Text("Adjust token") }
+                    Button(onClick = {
+                        // source is a plain String, so any custom label works.
+                        EventInspector.log("MyBackend", "signup_completed", mapOf("method" to "email"))
+                    }) { Text("Custom source (String)") }
                     Button(onClick = {
                         EventInspector.logUserProperty(Source.FIREBASE, "zodiac_sign", "leo")
                     }) { Text("User property") }

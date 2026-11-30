@@ -12,6 +12,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -54,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -79,6 +81,19 @@ internal class EventInspectorActivity : ComponentActivity() {
 
 private val timeFormat = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
 
+/** Which kinds of records the list shows. */
+private enum class TypeFilter(val label: String) {
+    ALL("All"),
+    EVENTS("Events"),
+    PROPERTIES("Properties");
+
+    fun matches(event: InspectorEvent): Boolean = when (this) {
+        ALL -> true
+        EVENTS -> event.type == EventType.EVENT
+        PROPERTIES -> event.type == EventType.USER_PROPERTY
+    }
+}
+
 @Composable
 private fun InspectorApp(onClose: () -> Unit) {
     val events by EventStore.events.collectAsStateWithLifecycle()
@@ -103,17 +118,31 @@ private fun EventList(
     val context = LocalContext.current
     var query by rememberSaveable { mutableStateOf("") }
     var source by rememberSaveable { mutableStateOf<String?>(null) }
+    var type by rememberSaveable { mutableStateOf(TypeFilter.ALL) }
+
     val sources = remember(events) { events.map { it.source }.distinct().sorted() }
-    val filtered = events.filter { event ->
-        (source == null || event.source == source) &&
-            (query.isBlank() || event.name.contains(query, ignoreCase = true) ||
-                event.params.any { it.key.contains(query, true) || it.value.contains(query, true) })
+    val hasProperties = remember(events) { events.any { it.type == EventType.USER_PROPERTY } }
+    val filtered = remember(events, query, source, type) {
+        events.filter { event ->
+            type.matches(event) &&
+                (source == null || event.source == source) &&
+                event.matches(query)
+        }
     }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Events (${filtered.size})") },
+                title = {
+                    Column {
+                        Text("Event Inspector")
+                        Text(
+                            subtitle(filtered.size, events.size, EventStore.totalCount),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = onClose) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Close")
@@ -135,7 +164,7 @@ private fun EventList(
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                placeholder = { Text("Search name, key or value") },
+                placeholder = { Text("Search source, name, key or value") },
                 singleLine = true,
                 trailingIcon = {
                     if (query.isNotEmpty()) {
@@ -145,12 +174,17 @@ private fun EventList(
                     }
                 },
             )
-            if (sources.size > 1) {
+            if (sources.size > 1 || hasProperties) {
                 Row(
                     Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    FilterChip(selected = source == null, onClick = { source = null }, label = { Text("All") })
+                    if (hasProperties) {
+                        TypeFilter.entries.forEach { t ->
+                            FilterChip(selected = type == t, onClick = { type = t }, label = { Text(t.label) })
+                        }
+                    }
+                    FilterChip(selected = source == null, onClick = { source = null }, label = { Text("All sources") })
                     sources.forEach { s ->
                         FilterChip(
                             selected = source == s,
@@ -161,19 +195,30 @@ private fun EventList(
                 }
             }
             if (filtered.isEmpty()) {
-                Text(
-                    if (events.isEmpty()) "No events yet." else "No events match.",
-                    modifier = Modifier.padding(16.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-            LazyColumn(contentPadding = PaddingValues(bottom = 16.dp)) {
-                items(filtered, key = { it.id }) { event ->
-                    EventRow(event, onClick = { onSelect(event) })
-                    HorizontalDivider()
+                EmptyState(events.isEmpty())
+            } else {
+                LazyColumn(contentPadding = PaddingValues(bottom = 16.dp)) {
+                    items(filtered, key = { it.id }) { event ->
+                        EventRow(event, onClick = { onSelect(event) })
+                        HorizontalDivider()
+                    }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun EmptyState(noEventsAtAll: Boolean) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(
+            if (noEventsAtAll) "No events recorded yet.\nLog an event to see it here."
+            else "No events match your filters.",
+            modifier = Modifier.padding(32.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -229,6 +274,9 @@ private fun EventDetail(event: InspectorEvent, onBack: () -> Unit) {
                     }
                 },
                 actions = {
+                    IconButton(onClick = { share(context, listOf(event)) }) {
+                        Icon(Icons.Filled.Share, contentDescription = "Share")
+                    }
                     TextButton(onClick = { copy(context, event.toText()) }) { Text("Copy") }
                 },
             )
@@ -260,6 +308,21 @@ private fun EventDetail(event: InspectorEvent, onBack: () -> Unit) {
     }
 }
 
+/** Case-insensitive match over source, name and every parameter key and value. */
+private fun InspectorEvent.matches(query: String): Boolean {
+    if (query.isBlank()) return true
+    return source.contains(query, ignoreCase = true) ||
+        name.contains(query, ignoreCase = true) ||
+        params.any { it.key.contains(query, true) || it.value.contains(query, true) }
+}
+
+private fun subtitle(shown: Int, kept: Int, total: Long): String = when {
+    kept == 0 -> "No events"
+    shown == kept && total.toInt() == kept -> "$kept events"
+    shown == kept -> "$kept kept · $total recorded"
+    else -> "$shown of $kept shown · $total recorded"
+}
+
 private fun InspectorEvent.toText(): String = buildString {
     append(timeFormat.format(Date(timestamp))).append(" [").append(source).append("] ")
     if (type == EventType.USER_PROPERTY) append("user property ")
@@ -274,6 +337,7 @@ private fun copy(context: Context, text: String) {
 }
 
 private fun share(context: Context, events: List<InspectorEvent>) {
+    if (events.isEmpty()) return
     val text = events.joinToString("\n\n") { it.toText() }
     val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
     context.startActivity(Intent.createChooser(intent, "Share events"))
