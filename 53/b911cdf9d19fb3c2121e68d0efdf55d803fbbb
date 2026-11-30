@@ -1,0 +1,35 @@
+eventinspector/src/main/java/com/utkuglsvn/eventinspector/ui/EventInspectorActivity.kt
+  s_9e3be9f8578e19::t_498e3842253c67 15,58,84-96,121-122,124-130,136-145,167,177,182-187,198-204,211-224,277-279,311-325,340
+gradle.properties
+  s_9e3be9f8578e19::t_8d23d4322fd417 6
+sample/src/main/java/com/utkuglsvn/eventinspector/sample/MainActivity.kt
+  s_9e3be9f8578e19::t_5f205abfadaee0 27-28
+  s_9e3be9f8578e19::t_25ed464d569e97 42-45
+eventinspector-no-op/src/main/java/com/utkuglsvn/eventinspector/EventInspector.kt
+  s_9e3be9f8578e19::t_b69bd4697d9c73 24-28
+eventinspector/src/main/java/com/utkuglsvn/eventinspector/EventInspector.kt
+  s_9e3be9f8578e19::t_e89730bf7029a7 97,103-109
+  s_9e3be9f8578e19::t_3bae0c2fc98c11 9
+  s_9e3be9f8578e19::t_7d59401c064dab 23-28,45-48,52,56-60,63
+  s_9e3be9f8578e19::t_31714d2343ee5f 110-111
+README.md
+  s_9e3be9f8578e19::t_f9b2675c1978b6 54-56,63-64
+  s_9e3be9f8578e19::t_2fe9d5b5b97853 75-76
+  s_9e3be9f8578e19::t_49e1e262405975 10-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "53b911cdf9d19fb3c2121e68d0efdf55d803fbbb",
+  "prompts": {},
+  "sessions": {
+    "s_9e3be9f8578e19": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c287bd25-2239-4491-b6ff-900d164afbdc",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "utku glsvn <utku.glsvn@gmail.com>"
+    }
+  }
+}
