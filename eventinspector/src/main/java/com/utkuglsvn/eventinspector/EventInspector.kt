@@ -6,6 +6,7 @@ import android.os.Bundle
 import com.utkuglsvn.eventinspector.internal.BundleConverter
 import com.utkuglsvn.eventinspector.internal.EventStore
 import com.utkuglsvn.eventinspector.internal.EventType
+import com.utkuglsvn.eventinspector.internal.InspectorEvent
 import com.utkuglsvn.eventinspector.internal.InspectorNotification
 import com.utkuglsvn.eventinspector.internal.Param
 import com.utkuglsvn.eventinspector.internal.toParams
@@ -19,7 +20,12 @@ import com.utkuglsvn.eventinspector.ui.EventInspectorActivity
  */
 object EventInspector {
 
-    /** Suggested source labels. Any string works. */
+    private const val TAG = "EventInspector"
+
+    /**
+     * Suggested source labels. These are plain strings, so you can pass any custom source too:
+     * `EventInspector.log("MyBackend", "signup_completed")`.
+     */
     object Source {
         const val FIREBASE = "Firebase"
         const val BRAZE = "Braze"
@@ -36,15 +42,25 @@ object EventInspector {
     internal var showNotification: Boolean = true
         private set
 
+    @Volatile
+    internal var logToLogcat: Boolean = false
+        private set
+
     /**
      * @param maxEvents how many events to keep; the oldest are dropped first.
      * @param showNotification whether to post the summary notification.
+     * @param logToLogcat whether to also print each event to Logcat under the `EventInspector` tag.
      */
     @JvmStatic
     @JvmOverloads
-    fun configure(maxEvents: Int = EventStore.DEFAULT_MAX_EVENTS, showNotification: Boolean = true) {
+    fun configure(
+        maxEvents: Int = EventStore.DEFAULT_MAX_EVENTS,
+        showNotification: Boolean = true,
+        logToLogcat: Boolean = false,
+    ) {
         EventStore.maxEvents = maxEvents
         this.showNotification = showNotification
+        this.logToLogcat = logToLogcat
         if (!showNotification) InspectorNotification.cancel()
     }
 
@@ -78,9 +94,19 @@ object EventInspector {
     private fun record(source: String, name: String, type: EventType, params: List<Param>) {
         try {
             val event = EventStore.add(source, name, type, params)
+            if (logToLogcat) android.util.Log.d(TAG, logLine(event))
             if (showNotification) InspectorNotification.onEvent(event)
         } catch (t: Throwable) {
             // A debug tool must never crash the host app.
+        }
+    }
+
+    private fun logLine(event: InspectorEvent): String = buildString {
+        append('[').append(event.source).append("] ")
+        if (event.type == EventType.USER_PROPERTY) append("prop ")
+        append(event.name)
+        if (event.params.isNotEmpty()) {
+            append(event.params.joinToString(prefix = " {", postfix = "}") { "${it.key}=${it.value}" })
         }
     }
 }

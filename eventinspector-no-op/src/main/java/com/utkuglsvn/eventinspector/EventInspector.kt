@@ -21,7 +21,11 @@ object EventInspector {
 
     @JvmStatic
     @JvmOverloads
-    fun configure(maxEvents: Int = 500, showNotification: Boolean = true) = Unit
+    fun configure(
+        maxEvents: Int = 500,
+        showNotification: Boolean = true,
+        logToLogcat: Boolean = false,
+    ) = Unit
 
     @JvmStatic
     @JvmOverloads
